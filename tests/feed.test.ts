@@ -73,6 +73,7 @@ describe("resume and feed starter data integrity", () => {
     assert.equal(RESUME.name, "Jomael Ortiz Perez")
     assert.equal(RESUME.handle, "0xjoma")
     assert.equal(RESUME.location, "Oʻahu, Hawaiʻi")
+    assert.equal("skills" in RESUME, false)
     assert.equal(RESUME.fallbackRepos.length, RESUME.featuredRepos.length)
     assert.equal(
       RESUME.fallbackContributions.length,

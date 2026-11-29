@@ -3,10 +3,9 @@ import {
   createFileRoute,
   stripSearchParams,
 } from "@tanstack/react-router"
-import { ArrowLeft, ArrowUpRight, BookOpen, RotateCcw } from "lucide-react"
+import { ArrowUpRight, BookOpen } from "lucide-react"
 
 import { XMark } from "@/components/cv-sections"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { FEED_ITEMS, collectFeedTags, filterFeedItems } from "@/data/feed"
 import type { FeedItem, FeedKindFilter } from "@/data/feed"
@@ -51,8 +50,8 @@ const KIND_OPTIONS: readonly {
   readonly value: FeedKindFilter
   readonly label: string
 }[] = [
-  { value: "all", label: "All" },
-  { value: "x", label: "X" },
+  { value: "all", label: `All (${FEED_ITEMS.length})` },
+  { value: "x", label: "X Posts" },
   { value: "article", label: "Articles" },
 ]
 
@@ -70,7 +69,7 @@ export const Route = createFileRoute("/feed")({
       },
       {
         name: "description",
-        content: `Curated X posts, technical articles, and engineering notes from ${RESUME.name}.`,
+        content: `Curated X posts, open-source pull requests, and technical articles worth revisiting from ${RESUME.name}.`,
       },
       {
         property: "og:title",
@@ -78,34 +77,31 @@ export const Route = createFileRoute("/feed")({
       },
       {
         property: "og:description",
-        content: `Curated X posts, technical articles, and engineering notes from ${RESUME.name}.`,
+        content: `Curated X posts, open-source pull requests, and technical articles worth revisiting from ${RESUME.name}.`,
       },
     ],
   }),
   component: FeedPage,
 })
 
-function FeedSourceBadge({ item }: { readonly item: FeedItem }) {
+function FeedSourceMeta({ item }: { readonly item: FeedItem }) {
   switch (item.kind) {
     case "x":
       return (
-        <Badge
-          variant="secondary"
-          className="h-6 rounded-full border border-border/60 px-2.5 font-mono text-[11px] font-medium"
-        >
-          <XMark className="size-3" />
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-subtle-foreground">
+          <XMark className="size-3.5 text-subtle-foreground" />
           <span>{item.handle}</span>
-        </Badge>
+        </span>
       )
     case "article":
       return (
-        <Badge
-          variant="secondary"
-          className="h-6 rounded-full border border-border/60 px-2.5 font-mono text-[11px] font-medium"
-        >
-          <BookOpen className="size-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-subtle-foreground">
+          <BookOpen
+            className="size-3.5 text-subtle-foreground"
+            aria-hidden="true"
+          />
           <span>{item.publication}</span>
-        </Badge>
+        </span>
       )
     default: {
       const _exhaustive: never = item
@@ -120,44 +116,26 @@ function FeedPage() {
   const hasActiveFilter = kind !== "all" || tag !== undefined
 
   return (
-    <main className="mx-auto max-w-[740px] px-5 pt-12 pb-28 sm:px-8 sm:pt-16">
+    <main className="mx-auto max-w-[720px] px-5 pt-8 pb-12 sm:px-0 sm:pt-14 sm:pb-18">
       <div className="space-y-8">
-        <header className="space-y-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Back to CV</span>
-          </Link>
-
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
-              Reading &amp; X Feed
-            </h1>
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {filteredItems.length} of {FEED_ITEMS.length}
-            </span>
-          </div>
-
-          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Curated X threads, engineering write-ups, and books on systems,
-            security architecture, and onchain software.
+        <header className="space-y-2">
+          <h1 className="text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
+            Reading &amp; X Feed
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Curated X posts, open-source pull requests, and technical articles
+            worth revisiting.
           </p>
         </header>
 
         <section
           aria-label="Feed filters"
-          className="glass-panel space-y-3.5 rounded-2xl p-3.5 sm:p-4"
+          className="space-y-3 border-b border-border pb-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1 rounded-full bg-foreground/[0.04] p-1 dark:bg-white/[0.04]">
+            <div className="flex flex-wrap items-center gap-2">
               {KIND_OPTIONS.map((option) => {
                 const active = kind === option.value
-                const count = filterFeedItems(FEED_ITEMS, {
-                  kind: option.value,
-                  tag,
-                }).length
 
                 return (
                   <Link
@@ -165,16 +143,13 @@ function FeedPage() {
                     to="/feed"
                     search={buildFeedSearch(option.value, tag)}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
+                    className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                       active
-                        ? "glass-pill text-foreground"
-                        : "border border-transparent text-muted-foreground hover:text-foreground"
+                        ? "border border-primary bg-primary text-primary-foreground"
+                        : "border border-border bg-background text-foreground shadow-[0_1px_2px_rgba(19,19,22,0.06)] hover:bg-secondary dark:bg-card dark:hover:bg-secondary"
                     }`}
                   >
-                    <span>{option.label}</span>
-                    <span className="font-mono text-[10.5px] text-muted-foreground tabular-nums">
-                      {count}
-                    </span>
+                    {option.label}
                   </Link>
                 )
               })}
@@ -184,10 +159,9 @@ function FeedPage() {
               <Link
                 to="/feed"
                 search={{ kind: "all" }}
-                className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="text-xs font-medium text-subtle-foreground transition-colors hover:text-foreground"
               >
-                <RotateCcw className="size-3" aria-hidden="true" />
-                <span>Clear</span>
+                Clear
               </Link>
             ) : null}
           </div>
@@ -202,10 +176,10 @@ function FeedPage() {
                   key={itemTag}
                   to="/feed"
                   search={buildFeedSearch(kind, nextTag)}
-                  className={`inline-flex h-6 items-center rounded-full px-2.5 font-mono text-[11px] transition-colors ${
+                  className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-foreground text-background"
-                      : "border border-border/70 bg-background/45 text-muted-foreground hover:border-border hover:text-foreground"
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-background text-muted-foreground hover:text-foreground dark:bg-card"
                   }`}
                 >
                   #{itemTag}
@@ -216,7 +190,7 @@ function FeedPage() {
         </section>
 
         {filteredItems.length === 0 ? (
-          <div className="glass-panel space-y-3 rounded-2xl p-8 text-center">
+          <div className="landify-card space-y-3 rounded-xl p-8 text-center">
             <p className="text-sm font-medium text-foreground">
               No items match the current filter.
             </p>
@@ -228,7 +202,7 @@ function FeedPage() {
                 variant="outline"
                 size="sm"
                 asChild
-                className="rounded-full"
+                className="rounded-lg"
               >
                 <Link to="/feed" search={{ kind: "all" }}>
                   Reset filters
@@ -237,15 +211,15 @@ function FeedPage() {
             </div>
           </div>
         ) : (
-          <section aria-label="Feed entries" className="space-y-3.5">
+          <section aria-label="Feed entries">
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="glass-card rounded-2xl p-4 sm:p-5"
+                className="border-b border-border py-5 first:pt-0 last:border-b-0"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <FeedSourceBadge item={item} />
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  <FeedSourceMeta item={item} />
+                  <span className="font-mono text-xs text-subtle-foreground tabular-nums">
                     {formatShortDate(item.date)}
                   </span>
                 </div>
@@ -254,53 +228,59 @@ function FeedPage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-3 flex items-start justify-between gap-3"
+                  className="group mt-2 flex items-start justify-between gap-3"
                 >
-                  <div className="space-y-1">
-                    <h2 className="text-[15px] font-semibold tracking-tight text-foreground group-hover:underline">
-                      {item.title}
-                    </h2>
-                    <p className="text-xs text-muted-foreground">
-                      {item.author}
-                    </p>
-                  </div>
+                  <h2 className="text-base font-semibold tracking-[-0.015em] text-foreground group-hover:underline">
+                    {item.title}
+                  </h2>
                   <ArrowUpRight
-                    className="mt-1 size-4 shrink-0 text-muted-foreground opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                    className="mt-1 size-4 shrink-0 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </a>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {item.note}
                 </p>
 
-                <div className="mt-3.5 flex flex-wrap gap-1.5">
-                  {item.tags.map((itemTag) => {
-                    const normalized = itemTag.toLowerCase()
-                    const active = tag === normalized
-                    return (
-                      <Link
-                        key={itemTag}
-                        to="/feed"
-                        search={buildFeedSearch(
-                          kind,
-                          active ? undefined : normalized
-                        )}
-                        className={`inline-flex h-5 items-center rounded-full px-2 font-mono text-[10.5px] transition-colors ${
-                          active
-                            ? "bg-foreground text-background"
-                            : "border border-border/60 bg-background/40 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        #{normalized}
-                      </Link>
-                    )
-                  })}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-subtle-foreground">
+                    {item.author}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {item.tags.map((itemTag) => {
+                      const normalized = itemTag.toLowerCase()
+                      const active = tag === normalized
+                      return (
+                        <Link
+                          key={itemTag}
+                          to="/feed"
+                          search={buildFeedSearch(
+                            kind,
+                            active ? undefined : normalized
+                          )}
+                          className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium transition-colors ${
+                            active
+                              ? "bg-foreground text-background"
+                              : "bg-secondary text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {normalized}
+                        </Link>
+                      )
+                    })}
+                  </div>
                 </div>
               </article>
             ))}
           </section>
         )}
+
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 font-mono text-xs text-subtle-foreground">
+          <span>@{RESUME.handle}</span>
+          <span>jomaelortizperez.com/feed</span>
+        </footer>
       </div>
     </main>
   )

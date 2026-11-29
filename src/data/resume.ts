@@ -43,7 +43,6 @@ export type ResumeConfig = {
   readonly socials: readonly SocialLink[]
   readonly work: readonly WorkEntry[]
   readonly education: readonly EducationEntry[]
-  readonly skills: readonly string[]
   readonly githubUsername: string
   readonly featuredRepos: readonly FeaturedRepoConfig[]
   readonly contributedRepos: readonly ContributedRepoConfig[]
@@ -117,16 +116,6 @@ export const RESUME = {
       start: "2019",
       end: "2024",
     },
-  ],
-  skills: [
-    "TypeScript",
-    "Solidity",
-    "Python",
-    "Go",
-    "Git",
-    "Linux",
-    "AWS",
-    "Security Architecture",
   ],
   githubUsername: "0xjoma",
   featuredRepos: [

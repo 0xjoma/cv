@@ -1,4 +1,3 @@
-import { useState } from "react"
 import {
   HeadContent,
   Link,
@@ -9,8 +8,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
 
-import { CommandMenu } from "@/components/command-menu"
-import { GlassDock } from "@/components/glass-dock"
+import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { RESUME } from "@/data/resume"
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme"
@@ -80,9 +78,9 @@ export const Route = createRootRoute({
 
 function NotFoundView() {
   return (
-    <main className="mx-auto flex min-h-[70svh] max-w-[740px] items-center justify-center px-5 py-16">
-      <div className="glass-panel w-full max-w-md space-y-3 rounded-2xl p-6 text-center">
-        <p className="font-mono text-xs text-muted-foreground">404</p>
+    <main className="mx-auto flex min-h-[70svh] max-w-[720px] items-center justify-center px-5 py-16 sm:px-0">
+      <div className="landify-card w-full max-w-md space-y-3 rounded-xl p-6 text-center">
+        <p className="font-mono text-xs text-subtle-foreground">404</p>
         <h1 className="text-lg font-semibold tracking-tight text-foreground">
           Page not found
         </h1>
@@ -90,7 +88,7 @@ function NotFoundView() {
           The page you requested does not exist.
         </p>
         <div className="pt-2">
-          <Button variant="outline" size="sm" asChild className="rounded-full">
+          <Button variant="outline" size="sm" asChild className="rounded-lg">
             <Link to="/">Return to CV</Link>
           </Button>
         </div>
@@ -100,8 +98,6 @@ function NotFoundView() {
 }
 
 function RootDocument({ children }: { readonly children: React.ReactNode }) {
-  const [commandOpen, setCommandOpen] = useState(false)
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -109,10 +105,9 @@ function RootDocument({ children }: { readonly children: React.ReactNode }) {
         <ScriptOnce>{THEME_BOOTSTRAP_SCRIPT}</ScriptOnce>
       </head>
       <body>
-        <div className="ambient-canvas">
+        <div className="min-h-svh bg-background text-foreground">
+          <SiteHeader />
           {children}
-          <GlassDock onOpenCommandMenu={() => setCommandOpen(true)} />
-          <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
         </div>
         {import.meta.env.DEV ? (
           <div data-print-hidden="true" className="print:hidden">
