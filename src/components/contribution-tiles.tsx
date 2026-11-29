@@ -101,7 +101,7 @@ export function ContributionTiles({
             rel="noopener noreferrer"
             className="font-mono transition-colors hover:text-foreground"
           >
-            Public GitHub activity
+            github.com/{username}
           </a>
 
           <div className="flex items-center gap-1.5">
