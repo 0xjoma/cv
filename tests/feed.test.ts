@@ -7,6 +7,7 @@ import {
   filterFeedItems,
 } from "../src/data/feed.ts"
 import { RESUME } from "../src/data/resume.ts"
+import { parseRepoSlug } from "../src/lib/github/parse.ts"
 
 describe("filterFeedItems", () => {
   it("returns all items when no filters are supplied or kind is all", () => {
@@ -79,5 +80,18 @@ describe("resume and feed starter data integrity", () => {
       RESUME.fallbackContributions.length,
       RESUME.contributedRepos.length
     )
+    assert.equal(
+      RESUME.openSourceRepos[0].slug,
+      "SaabFi/saabfi-btc4stable-small-v2"
+    )
+    for (const repo of RESUME.openSourceRepos) {
+      assert.notEqual(parseRepoSlug(repo.slug), null)
+      const parsedUrl = new URL(repo.url)
+      assert.equal(parsedUrl.protocol, "https:")
+      assert.equal(Number.isNaN(Date.parse(repo.publishedAt)), false)
+      assert.ok(repo.title.length > 0)
+      assert.ok(repo.license.length > 0)
+      assert.ok(repo.summary.length > 0)
+    }
   })
 })

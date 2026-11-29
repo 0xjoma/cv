@@ -3,6 +3,7 @@ import type {
   FeaturedRepoConfig,
   OpenSourceContribution,
   PublicRepo,
+  RepoSlug,
 } from "../lib/github/types.ts"
 
 export type SocialPlatform = "github" | "x" | "website"
@@ -31,6 +32,15 @@ export type EducationEntry = {
   readonly end: string
 }
 
+export type OpenSourceRepo = {
+  readonly slug: RepoSlug
+  readonly title: string
+  readonly url: string
+  readonly publishedAt: string
+  readonly license: string
+  readonly summary: string
+}
+
 export type ResumeConfig = {
   readonly name: string
   readonly handle: string
@@ -44,6 +54,7 @@ export type ResumeConfig = {
   readonly work: readonly WorkEntry[]
   readonly education: readonly EducationEntry[]
   readonly githubUsername: string
+  readonly openSourceRepos: readonly OpenSourceRepo[]
   readonly featuredRepos: readonly FeaturedRepoConfig[]
   readonly contributedRepos: readonly ContributedRepoConfig[]
   readonly fallbackRepos: readonly PublicRepo[]
@@ -118,6 +129,17 @@ export const RESUME = {
     },
   ],
   githubUsername: "0xjoma",
+  openSourceRepos: [
+    {
+      slug: "SaabFi/saabfi-btc4stable-small-v2",
+      title: "BTC4Stable Small V2",
+      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
+      publishedAt: "2026-11-29T01:38:49Z",
+      license: "GPL-3.0",
+      summary:
+        "Solidity contracts for BTC4Stable V2, a protocol for 60-day USDC loans backed by cbBTC on Base.",
+    },
+  ],
   featuredRepos: [
     {
       slug: "0xjoma/omarchy-mark-that",
