@@ -61,7 +61,7 @@ export const RESUME = {
   avatarUrl: "/avatar.jpg",
   email: "jomael.ortizperez.cv@proton.me",
   summary:
-    "Husband, father of three, and active-duty U.S. Army Warrant Officer on Oʻahu. Pursuing an M.S. in Cybersecurity focused on security architecture while building onchain lending software at SaabFi LLC and contributing to open-source systems software.",
+    "Husband, father of three, and active-duty U.S. Army Warrant Officer. Pursuing an M.S. in Cybersecurity focused on Security Architecture and contributing to open-source systems software.",
   socials: [
     {
       platform: "github",
@@ -101,7 +101,7 @@ export const RESUME = {
       end: "Present",
       badges: ["Active Duty", "Warrant Officer"],
       description:
-        "Supervised a five-person team and oversaw accountability for more than $300 million in military assets. Built structured asset accountability workflows to improve audit readiness and resource allocation.",
+        "Subject Matter Expert in logistics operations across multiple countries. Oversee accountability for more than $1 billion in military assets and have supervised hundreds of Soldiers throughout an active-duty career. Build data-driven logistics and asset accountability programs using Python and Foundry to improve audit readiness and resource allocation.",
     },
   ],
   education: [
