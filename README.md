@@ -31,9 +31,9 @@ Edit `src/data/feed.ts` to add or update entries shown on `/feed`.
 
 ## Optional GitHub token
 
-Copy `.env.example` to `.env.local` and set `GITHUB_TOKEN` to a read-only personal access token for public repositories. The token enables live 52-week coding activity tiles from GitHub GraphQL and raises API rate limits.
+Copy `.env.example` to `.env.local` and set `CV_GITHUB_PAT` to a read-only personal access token for public repositories. The token enables live 52-week coding activity tiles from GitHub GraphQL and raises API rate limits.
 
-Without `GITHUB_TOKEN`, featured public repositories and merged open-source pull requests still load from the public GitHub REST API with static fallback data, and the coding activity block stays hidden.
+Without `CV_GITHUB_PAT`, featured public repositories and merged open-source pull requests still load from the public GitHub REST API with static fallback data, and the coding activity block stays hidden.
 
 ## Checks
 

@@ -579,7 +579,7 @@ describe("createGitHubShowcaseClient", () => {
     assert.equal(fetchCalls, callsAfterFirstWave * 2)
   })
 
-  it("uses GraphQL when GITHUB_TOKEN is present and falls back cleanly on rate limit", async () => {
+  it("uses GraphQL when CV_GITHUB_PAT is present and falls back cleanly on rate limit", async () => {
     const rateLimitedClient = createGitHubShowcaseClient({
       fetchImpl: async () =>
         new Response(JSON.stringify({ message: "API rate limit exceeded" }), {

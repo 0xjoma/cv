@@ -92,7 +92,7 @@ export type GitHubShowcaseClient = {
 }
 
 function readEnvToken(): string | null {
-  const raw = process.env.GITHUB_TOKEN
+  const raw = process.env.CV_GITHUB_PAT
   if (typeof raw !== "string") {
     return null
   }
