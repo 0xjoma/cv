@@ -11,16 +11,9 @@ bun install
 bun run dev
 ```
 
-You can also run the app with npm.
-
-```sh
-npm install
-npm run dev
-```
-
 ## Edit CV and GitHub repositories
 
-Edit `src/data/resume.ts` to update profile details, work history, education, skills, and GitHub allowlists.
+Edit `src/data/resume.ts` to update profile details, work history, education, and GitHub allowlists.
 
 - `featuredRepos` lists the public repositories shown under **Projects**.
 - `contributedRepos` lists the public repositories queried for merged pull requests under **Open Source**.
@@ -38,9 +31,9 @@ Edit `src/data/feed.ts` to add or update entries shown on `/feed`.
 
 ## Optional GitHub token
 
-Copy `.env.example` to `.env` and set `GITHUB_TOKEN` to a read-only personal access token. The token enables live 52-week coding activity tiles from GitHub GraphQL and raises API rate limits.
+Copy `.env.example` to `.env.local` and set `GITHUB_TOKEN` to a read-only personal access token for public repositories. The token enables live 52-week coding activity tiles from GitHub GraphQL and raises API rate limits.
 
-Without `GITHUB_TOKEN`, featured public repositories and merged open-source pull requests still load from the public GitHub REST API with static fallback data.
+Without `GITHUB_TOKEN`, featured public repositories and merged open-source pull requests still load from the public GitHub REST API with static fallback data, and the coding activity block stays hidden.
 
 ## Checks
 
@@ -50,6 +43,7 @@ Run these commands after editing routes, data, or styles.
 bun run generate-routes
 bun run typecheck
 bun run lint
-bun run test
+bun test
 bun run build
+bun run check
 ```

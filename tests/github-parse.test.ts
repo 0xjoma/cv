@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { describe, it } from "bun:test"
 
 import { RESUME } from "../src/data/resume.ts"
 import { createGitHubShowcaseClient } from "../src/lib/github/client.ts"
+import type { FetchLike } from "../src/lib/github/client.ts"
 import {
   buildAllowedReposMap,
   mergeWithFallback,
@@ -513,7 +514,7 @@ describe("createGitHubShowcaseClient", () => {
     let currentTime = 1_700_000_000_000
     let fetchCalls = 0
 
-    const mockFetch: typeof fetch = async (input) => {
+    const mockFetch: FetchLike = async (input) => {
       fetchCalls += 1
       const url = typeof input === "string" ? input : input.toString()
 

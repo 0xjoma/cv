@@ -72,9 +72,14 @@ export type GitHubShowcaseConfig = {
   readonly fallbackContributions: readonly OpenSourceContribution[]
 }
 
+export type FetchLike = (
+  input: string | URL | Request,
+  init?: RequestInit
+) => Promise<Response>
+
 export type GitHubShowcaseClientOptions = {
   readonly config?: GitHubShowcaseConfig
-  readonly fetchImpl?: typeof fetch
+  readonly fetchImpl?: FetchLike
   readonly getToken?: () => string | null
   readonly now?: () => number
   readonly timeoutMs?: number
@@ -150,7 +155,7 @@ function hasGraphQLRateLimitError(payload: unknown): boolean {
 }
 
 async function fetchJson(
-  fetchImpl: typeof fetch,
+  fetchImpl: FetchLike,
   url: string,
   init: RequestInit,
   timeoutMs: number
@@ -190,7 +195,7 @@ async function fetchJson(
 }
 
 async function fetchPublicRepos(
-  fetchImpl: typeof fetch,
+  fetchImpl: FetchLike,
   featuredRepos: readonly FeaturedRepoConfig[],
   token: string | null,
   timeoutMs: number
@@ -242,7 +247,7 @@ async function fetchPublicRepos(
 }
 
 async function fetchRestContributions(
-  fetchImpl: typeof fetch,
+  fetchImpl: FetchLike,
   username: string,
   contributedRepos: readonly ContributedRepoConfig[],
   allowedRepos: ReadonlyMap<string, Readonly<Record<number, string>>>,
@@ -294,7 +299,7 @@ async function fetchRestContributions(
 }
 
 async function fetchGraphQLShowcase(
-  fetchImpl: typeof fetch,
+  fetchImpl: FetchLike,
   username: string,
   contributedRepos: readonly ContributedRepoConfig[],
   allowedRepos: ReadonlyMap<string, Readonly<Record<number, string>>>,
