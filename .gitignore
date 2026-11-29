@@ -1,0 +1,17 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+coverage
+*.local
+.env*
+!.env.example
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+.serena
+.ruff_cache
+__unconfig*
+*.tsbuildinfo
