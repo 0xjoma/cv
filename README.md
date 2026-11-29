@@ -91,14 +91,12 @@ bunx wrangler secret put GITHUB_TOKEN
 
 You can also add `GITHUB_TOKEN` as a secret under **Settings** and **Variables and Secrets** in the Cloudflare dashboard.
 
-### Attach your custom domain and disconnect Vercel
+### Cut over `jomaelortizperez.com` and disconnect Vercel
 
-Complete these steps after your domain transfer to Cloudflare finishes.
+`wrangler.jsonc` binds the Worker directly to `jomaelortizperez.com` as a Cloudflare Workers Custom Domain with `workers_dev` and `preview_urls` disabled so traffic enters only through your hardened zone. `www.jomaelortizperez.com` redirects to `https://jomaelortizperez.com` at the edge.
 
-1. Open the `0xjoma-cv` Worker in the Cloudflare dashboard.
-2. Open **Settings**, then select **Domains & Routes**.
-3. Select **Add**, then select **Custom domain**.
-4. Enter your domain and select **Add domain**.
-5. Verify that `/` and `/feed` load on your custom domain over HTTPS.
-6. Open the old project in Vercel and remove the custom domain.
-7. Disconnect or delete the Vercel project.
+1. Remove the two legacy apex Vercel `A` records on `jomaelortizperez.com` in Cloudflare DNS right before your first Worker deploy so Cloudflare can attach the Custom Domain without a DNS record conflict.
+2. Deploy the `0xjoma-cv` Worker from Cloudflare Workers Builds or by running `bun run deploy`.
+3. Verify that `https://jomaelortizperez.com/`, `https://jomaelortizperez.com/feed`, and `https://www.jomaelortizperez.com/` respond with HTTPS and the zone security headers.
+4. Once the Name.com registrar transfer completes, enable DNSSEC in the Cloudflare dashboard under **DNS** and **Settings**.
+5. Open the old project in Vercel, remove `jomaelortizperez.com`, and disconnect or delete the Vercel project.
