@@ -22,9 +22,7 @@ function parsePaperTag(value: unknown): string | undefined {
   return normalized.length > 0 ? normalized : undefined
 }
 
-export function parsePapersSearch(
-  search: Record<string, unknown>
-): PapersSearch {
+function parsePapersSearch(search: Record<string, unknown>): PapersSearch {
   return {
     tag: parsePaperTag(search.tag),
   }

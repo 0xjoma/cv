@@ -11,11 +11,6 @@ const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 })
 
-const MONTH_SHORT_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  timeZone: "UTC",
-})
-
 function parseIsoDate(value: string): Date | null {
   const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value)
     ? `${value}T00:00:00Z`
@@ -32,9 +27,4 @@ export function formatMonthYear(iso: string): string {
 export function formatShortDate(iso: string): string {
   const parsed = parseIsoDate(iso)
   return parsed === null ? iso : SHORT_DATE_FORMATTER.format(parsed)
-}
-
-export function formatShortMonth(iso: string): string {
-  const parsed = parseIsoDate(iso)
-  return parsed === null ? "" : MONTH_SHORT_FORMATTER.format(parsed)
 }

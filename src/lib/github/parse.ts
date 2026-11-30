@@ -51,11 +51,7 @@ function parseIsoTimestamp(value: unknown): string | null {
   return Number.isNaN(Date.parse(value)) ? null : value
 }
 
-function parseCalendarDateUtc(value: unknown): number | null {
-  if (typeof value !== "string") {
-    return null
-  }
-
+function parseCalendarDateUtc(value: string): number | null {
   const match = CALENDAR_DATE_PATTERN.exec(value)
   if (!match) {
     return null
@@ -247,7 +243,7 @@ export function parseRestPublicRepo(
     }
   }
 
-  const trimmedNote = note?.trim()
+  const trimmedNote = note?.trim() ?? ""
   const baseRepo: PublicRepo = {
     slug: formatRepoSlug(parsedSlug),
     name: parsedSlug.name,
@@ -261,9 +257,7 @@ export function parseRestPublicRepo(
     topics,
   }
 
-  return trimmedNote && trimmedNote.length > 0
-    ? { ...baseRepo, note: trimmedNote }
-    : baseRepo
+  return trimmedNote.length > 0 ? { ...baseRepo, note: trimmedNote } : baseRepo
 }
 
 export function parseSearchMergedPrs(
@@ -485,8 +479,12 @@ export function parseContributionCalendar(
         continue
       }
 
+      if (typeof rawDay.date !== "string") {
+        continue
+      }
+
       const utcMs = parseCalendarDateUtc(rawDay.date)
-      if (utcMs === null || typeof rawDay.date !== "string") {
+      if (utcMs === null) {
         continue
       }
 

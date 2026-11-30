@@ -149,6 +149,10 @@ describe("resume and uploaded papers integrity", () => {
       RESUME.featuredRepos[0].slug,
       "SaabFi/saabfi-btc4stable-small-v2"
     )
+    for (const social of RESUME.socials) {
+      const parsedUrl = new URL(social.url)
+      assert.equal(parsedUrl.protocol, "https:")
+    }
     for (const repo of RESUME.featuredRepos) {
       assert.notEqual(parseRepoSlug(repo.slug), null)
     }

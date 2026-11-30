@@ -88,7 +88,6 @@ export type GitHubShowcaseClientOptions = {
 
 export type GitHubShowcaseClient = {
   readonly getShowcase: () => Promise<GitHubShowcaseResult>
-  readonly clearCache: () => void
 }
 
 function readEnvToken(): string | null {
@@ -371,7 +370,7 @@ export function createGitHubShowcaseClient(
   const config = options.config ?? RESUME
   const fetchImpl = options.fetchImpl ?? fetch
   const getToken = options.getToken ?? readEnvToken
-  const now = options.now ?? (() => Date.now())
+  const now = options.now ?? Date.now
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const cacheTtlMs = options.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS
 
@@ -478,11 +477,6 @@ export function createGitHubShowcaseClient(
 
       inFlight = pending
       return pending
-    },
-
-    clearCache(): void {
-      cached = null
-      inFlight = null
     },
   }
 }

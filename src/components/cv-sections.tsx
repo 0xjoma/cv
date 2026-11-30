@@ -84,13 +84,9 @@ export function SectionHeading({
 }
 
 function formatPrintHost(url: string): string {
-  try {
-    const parsed = new URL(url)
-    const path = parsed.pathname.replace(/\/$/, "")
-    return `${parsed.hostname.replace(/^www\./, "")}${path}`
-  } catch {
-    return url
-  }
+  const parsed = new URL(url)
+  const path = parsed.pathname.replace(/\/$/, "")
+  return `${parsed.hostname.replace(/^www\./, "")}${path}`
 }
 
 export function CvHeader({ resume }: { readonly resume: ResumeConfig }) {

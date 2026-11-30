@@ -2,19 +2,15 @@ import { useSyncExternalStore } from "react"
 
 export type Theme = "light" | "dark"
 
-export const THEME_STORAGE_KEY = "0xjoma-theme"
+const THEME_STORAGE_KEY = "0xjoma-theme"
 
 const THEME_CHANGE_EVENT = "0xjoma-theme-change"
 
-export function isTheme(value: unknown): value is Theme {
-  return value === "light" || value === "dark"
+function parseTheme(value: unknown): Theme | null {
+  return value === "light" || value === "dark" ? value : null
 }
 
-export function parseTheme(value: unknown): Theme | null {
-  return isTheme(value) ? value : null
-}
-
-export function readStoredTheme(): Theme | null {
+function readStoredTheme(): Theme | null {
   if (typeof window === "undefined") {
     return null
   }
@@ -25,7 +21,7 @@ export function readStoredTheme(): Theme | null {
   }
 }
 
-export function getSystemTheme(): Theme {
+function getSystemTheme(): Theme {
   if (
     typeof window === "undefined" ||
     typeof window.matchMedia !== "function"
@@ -37,7 +33,7 @@ export function getSystemTheme(): Theme {
     : "light"
 }
 
-export function resolveTheme(): Theme {
+function resolveTheme(): Theme {
   if (typeof document !== "undefined") {
     return document.documentElement.classList.contains("dark")
       ? "dark"
@@ -46,7 +42,7 @@ export function resolveTheme(): Theme {
   return "light"
 }
 
-export function applyTheme(
+function applyTheme(
   theme: Theme,
   options: { readonly persist?: boolean } = {}
 ): void {
@@ -60,9 +56,7 @@ export function applyTheme(
   if (persist && typeof window !== "undefined") {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-    } catch (error) {
-      void error
-    }
+    } catch {}
   }
 
   if (typeof window !== "undefined") {
