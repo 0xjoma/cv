@@ -16,7 +16,6 @@ bun run dev
 Edit `src/data/resume.ts` to update profile details, work history, education, and GitHub allowlists.
 
 - `featuredRepos` lists the public repositories shown under **Projects**.
-- `openSourceRepos` lists published open-source repositories shown under **Open Source**.
 - `contributedRepos` lists the public repositories queried for merged pull requests under **Open Source**.
 - `fallbackRepos` and `fallbackContributions` provide static data when GitHub is unreachable or rate-limited.
 

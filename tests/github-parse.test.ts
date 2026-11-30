@@ -440,18 +440,32 @@ describe("mergeWithFallback", () => {
   const fetchedAt = "2026-11-29T00:00:00.000Z"
 
   it("fills missing individual repos and contributions from fallback while keeping kind live", () => {
-    const liveRepo: PublicRepo = {
+    const fallbackSecondRepo: PublicRepo = {
       slug: "0xjoma/cv",
       name: "cv",
       owner: "0xjoma",
-      description: "Live description from GitHub",
+      description: "Fallback CV description",
       url: "https://github.com/0xjoma/cv",
       homepageUrl: null,
       language: "TypeScript",
-      stars: 7,
-      pushedAt: "2026-11-28T23:00:00Z",
+      stars: 0,
+      pushedAt: null,
       topics: ["tanstack-start"],
       note: "Minimalist TanStack Start and shadcn/ui CV fed by public GitHub data.",
+    }
+
+    const liveRepo: PublicRepo = {
+      slug: "SaabFi/saabfi-btc4stable-small-v2",
+      name: "saabfi-btc4stable-small-v2",
+      owner: "SaabFi",
+      description: "Live description from GitHub",
+      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
+      homepageUrl: null,
+      language: "Solidity",
+      stars: 7,
+      pushedAt: "2026-11-29T07:47:13Z",
+      topics: ["solidity"],
+      note: RESUME.featuredRepos[0].note,
     }
 
     const livePr: OpenSourceContribution = {
@@ -465,8 +479,11 @@ describe("mergeWithFallback", () => {
 
     const result = mergeWithFallback({
       liveRepos: [liveRepo],
-      fallbackRepos: RESUME.fallbackRepos,
-      featuredSlugs: RESUME.featuredRepos.map((repo) => repo.slug),
+      fallbackRepos: [...RESUME.fallbackRepos, fallbackSecondRepo],
+      featuredSlugs: [
+        ...RESUME.featuredRepos.map((repo) => repo.slug),
+        "0xjoma/cv",
+      ],
       liveContributions: [livePr],
       fallbackContributions: RESUME.fallbackContributions,
       calendar: null,
@@ -476,9 +493,9 @@ describe("mergeWithFallback", () => {
 
     assert.equal(result.kind, "live")
     assert.equal(result.repos.length, 2)
-    assert.equal(result.repos[0]?.slug, "0xjoma/omarchy-mark-that")
+    assert.equal(result.repos[0]?.slug, "SaabFi/saabfi-btc4stable-small-v2")
+    assert.equal(result.repos[0]?.stars, 7)
     assert.equal(result.repos[1]?.slug, "0xjoma/cv")
-    assert.equal(result.repos[1]?.stars, 7)
 
     assert.equal(
       result.contributions.length,
@@ -533,33 +550,17 @@ describe("createGitHubShowcaseClient", () => {
       fetchCalls += 1
       const url = typeof input === "string" ? input : input.toString()
 
-      if (url.includes("/repos/0xjoma/cv")) {
+      if (url.includes("/repos/SaabFi/saabfi-btc4stable-small-v2")) {
         return new Response(
           JSON.stringify({
-            full_name: "0xjoma/cv",
-            name: "cv",
-            owner: { login: "0xjoma" },
+            full_name: "SaabFi/saabfi-btc4stable-small-v2",
+            name: "saabfi-btc4stable-small-v2",
+            owner: { login: "SaabFi" },
             private: false,
-            description: "Live CV",
-            html_url: "https://github.com/0xjoma/cv",
-            stargazers_count: 3,
-            language: "TypeScript",
-          }),
-          { status: 200 }
-        )
-      }
-
-      if (url.includes("/repos/0xjoma/omarchy-mark-that")) {
-        return new Response(
-          JSON.stringify({
-            full_name: "0xjoma/omarchy-mark-that",
-            name: "omarchy-mark-that",
-            owner: { login: "0xjoma" },
-            private: false,
-            description: "QML tooling",
-            html_url: "https://github.com/0xjoma/omarchy-mark-that",
+            description: "BTC4Stable V2",
+            html_url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
             stargazers_count: 5,
-            language: "QML",
+            language: "Solidity",
           }),
           { status: 200 }
         )

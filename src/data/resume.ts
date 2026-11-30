@@ -3,7 +3,6 @@ import type {
   FeaturedRepoConfig,
   OpenSourceContribution,
   PublicRepo,
-  RepoSlug,
 } from "../lib/github/types.ts"
 
 export type SocialPlatform = "github" | "x" | "website"
@@ -32,15 +31,6 @@ export type EducationEntry = {
   readonly end: string
 }
 
-export type OpenSourceRepo = {
-  readonly slug: RepoSlug
-  readonly title: string
-  readonly url: string
-  readonly publishedAt: string
-  readonly license: string
-  readonly summary: string
-}
-
 export type ResumeConfig = {
   readonly name: string
   readonly handle: string
@@ -54,7 +44,6 @@ export type ResumeConfig = {
   readonly work: readonly WorkEntry[]
   readonly education: readonly EducationEntry[]
   readonly githubUsername: string
-  readonly openSourceRepos: readonly OpenSourceRepo[]
   readonly featuredRepos: readonly FeaturedRepoConfig[]
   readonly contributedRepos: readonly ContributedRepoConfig[]
   readonly fallbackRepos: readonly PublicRepo[]
@@ -129,25 +118,10 @@ export const RESUME = {
     },
   ],
   githubUsername: "0xjoma",
-  openSourceRepos: [
-    {
-      slug: "SaabFi/saabfi-btc4stable-small-v2",
-      title: "BTC4Stable Small V2",
-      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
-      publishedAt: "2026-11-29T01:38:49Z",
-      license: "GPL-3.0",
-      summary:
-        "Solidity contracts for BTC4Stable V2, a protocol for 60-day USDC loans backed by cbBTC on Base.",
-    },
-  ],
   featuredRepos: [
     {
-      slug: "0xjoma/omarchy-mark-that",
-      note: "QML tooling built for the Omarchy Linux desktop environment.",
-    },
-    {
-      slug: "0xjoma/cv",
-      note: "Minimalist TanStack Start and shadcn/ui CV fed by public GitHub data.",
+      slug: "SaabFi/saabfi-btc4stable-small-v2",
+      note: "Solidity lending protocol on Base for fixed-term 60-day USDC loans backed by cbBTC, with no price-based liquidation, Permit2 custody, and role-separated timelocked governance.",
     },
   ],
   contributedRepos: [
@@ -172,32 +146,18 @@ export const RESUME = {
   ],
   fallbackRepos: [
     {
-      slug: "0xjoma/omarchy-mark-that",
-      name: "omarchy-mark-that",
-      owner: "0xjoma",
+      slug: "SaabFi/saabfi-btc4stable-small-v2",
+      name: "saabfi-btc4stable-small-v2",
+      owner: "SaabFi",
       description:
-        "QML tooling built for the Omarchy Linux desktop environment.",
-      url: "https://github.com/0xjoma/omarchy-mark-that",
+        "Solidity contracts for BTC4Stable V2, a protocol for 60-day USDC loans backed by cbBTC on Base.",
+      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
       homepageUrl: null,
-      language: "QML",
+      language: "Solidity",
       stars: 0,
-      pushedAt: null,
-      topics: ["qml", "omarchy", "linux"],
-      note: "QML tooling built for the Omarchy Linux desktop environment.",
-    },
-    {
-      slug: "0xjoma/cv",
-      name: "cv",
-      owner: "0xjoma",
-      description:
-        "Minimalist TanStack Start and shadcn/ui CV fed by public GitHub data.",
-      url: "https://github.com/0xjoma/cv",
-      homepageUrl: null,
-      language: "TypeScript",
-      stars: 0,
-      pushedAt: null,
-      topics: ["tanstack-start", "typescript", "shadcn-ui"],
-      note: "Minimalist TanStack Start and shadcn/ui CV fed by public GitHub data.",
+      pushedAt: "2026-11-29T07:47:13Z",
+      topics: ["solidity", "base", "foundry"],
+      note: "Solidity lending protocol on Base for fixed-term 60-day USDC loans backed by cbBTC, with no price-based liquidation, Permit2 custody, and role-separated timelocked governance.",
     },
   ],
   fallbackContributions: [

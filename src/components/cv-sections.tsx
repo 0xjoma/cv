@@ -1,6 +1,5 @@
 import {
   ArrowUpRight,
-  FolderGit2,
   GitBranch,
   Globe,
   Mail,
@@ -13,7 +12,6 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import type {
   EducationEntry,
-  OpenSourceRepo,
   ResumeConfig,
   SocialPlatform,
   WorkEntry,
@@ -243,138 +241,14 @@ export function WorkSection({
   )
 }
 
-type OpenSourceListItem =
-  | {
-      readonly kind: "repo"
-      readonly id: string
-      readonly date: string
-      readonly repo: OpenSourceRepo
-    }
-  | {
-      readonly kind: "pr"
-      readonly id: string
-      readonly date: string
-      readonly contribution: OpenSourceContribution
-    }
-
-function sortOpenSourceItems(
-  repos: readonly OpenSourceRepo[],
-  contributions: readonly OpenSourceContribution[]
-): readonly OpenSourceListItem[] {
-  const items: OpenSourceListItem[] = [
-    ...repos.map((repo): OpenSourceListItem => ({
-      kind: "repo",
-      id: repo.slug,
-      date: repo.publishedAt,
-      repo,
-    })),
-    ...contributions.map((contribution): OpenSourceListItem => ({
-      kind: "pr",
-      id: contribution.id,
-      date: contribution.mergedAt,
-      contribution,
-    })),
-  ]
-
-  return items.sort((left, right) => {
-    const diff = Date.parse(right.date) - Date.parse(left.date)
-    if (diff !== 0) {
-      return diff
-    }
-    return left.id.localeCompare(right.id)
-  })
-}
-
-function OpenSourceCard({ item }: { readonly item: OpenSourceListItem }) {
-  let href: string
-  let label: string
-  let meta: string
-  let date: string
-  let title: string
-  let summary: string | undefined
-  let icon: React.ReactNode
-
-  switch (item.kind) {
-    case "repo":
-      href = item.repo.url
-      label = item.repo.slug
-      meta = item.repo.license
-      date = item.repo.publishedAt
-      title = item.repo.title
-      summary = item.repo.summary
-      icon = (
-        <FolderGit2
-          className="size-3.5 text-foreground print:size-3 print:text-neutral-700"
-          aria-hidden="true"
-        />
-      )
-      break
-    case "pr":
-      href = item.contribution.url
-      label = item.contribution.repo
-      meta = `#${item.contribution.number}`
-      date = item.contribution.mergedAt
-      title = item.contribution.title
-      summary = item.contribution.summary
-      icon = (
-        <GitBranch
-          className="size-3.5 text-foreground print:size-3 print:text-neutral-700"
-          aria-hidden="true"
-        />
-      )
-      break
-    default: {
-      const _exhaustive: never = item
-      return _exhaustive
-    }
-  }
-
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="landify-card group block rounded-xl px-4 py-3.5 print:rounded-lg print:p-2.5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {icon}
-          <span className="font-mono text-xs font-medium text-foreground print:text-[10.5px]">
-            {label}
-          </span>
-          <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px]">
-            {meta}
-          </span>
-        </div>
-        <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
-          {formatMonthYear(date)}
-        </span>
-      </div>
-
-      <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:mt-1 print:text-[11px]">
-        {title}
-      </h3>
-
-      {summary !== undefined && summary.length > 0 ? (
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground print:mt-0.5 print:text-[10.5px] print:leading-snug print:text-neutral-700">
-          {summary}
-        </p>
-      ) : null}
-    </a>
-  )
-}
-
 export function OpenSourceSection({
-  repos = [],
   contributions,
   githubUrl,
 }: {
-  readonly repos?: readonly OpenSourceRepo[]
   readonly contributions: readonly OpenSourceContribution[]
   readonly githubUrl: string
 }) {
-  const items = sortOpenSourceItems(repos, contributions)
-  if (items.length === 0) {
+  if (contributions.length === 0) {
     return null
   }
 
@@ -397,8 +271,43 @@ export function OpenSourceSection({
         Open Source
       </SectionHeading>
       <div className="space-y-3 print:space-y-2">
-        {items.map((item) => (
-          <OpenSourceCard key={item.id} item={item} />
+        {contributions.map((contribution) => (
+          <a
+            key={contribution.id}
+            href={contribution.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="landify-card group block rounded-xl px-4 py-3.5 print:rounded-lg print:p-2.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <GitBranch
+                  className="size-3.5 text-foreground print:size-3 print:text-neutral-700"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-medium text-foreground print:text-[10.5px]">
+                  {contribution.repo}
+                </span>
+                <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px]">
+                  #{contribution.number}
+                </span>
+              </div>
+              <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
+                {formatMonthYear(contribution.mergedAt)}
+              </span>
+            </div>
+
+            <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:mt-1 print:text-[11px]">
+              {contribution.title}
+            </h3>
+
+            {contribution.summary !== undefined &&
+            contribution.summary.length > 0 ? (
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground print:mt-0.5 print:text-[10.5px] print:leading-snug print:text-neutral-700">
+                {contribution.summary}
+              </p>
+            ) : null}
+          </a>
         ))}
       </div>
     </section>
@@ -417,7 +326,13 @@ export function ProjectsSection({
   return (
     <section aria-label="Selected projects">
       <SectionHeading>Projects</SectionHeading>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-2">
+      <div
+        className={
+          repos.length === 1
+            ? "grid grid-cols-1 gap-4 print:gap-2"
+            : "grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-2"
+        }
+      >
         {repos.map((repo) => {
           const summary = repo.note ?? repo.description
           return (

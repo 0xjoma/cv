@@ -60,7 +60,6 @@ function CvPage() {
         <WorkSection entries={RESUME.work} />
 
         <OpenSourceSection
-          repos={RESUME.openSourceRepos}
           contributions={showcase.contributions}
           githubUrl="https://github.com/0xjoma"
         />
