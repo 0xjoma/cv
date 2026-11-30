@@ -74,21 +74,25 @@ function CvPage() {
                   href={paper.pdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-4 border-b border-border py-3.5 first:pt-0 last:border-b-0 last:pb-0 print:border-neutral-200 print:py-2"
+                  className="group block border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0 print:border-neutral-200 print:py-2"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:text-[11px]">
-                      {paper.title}
-                    </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs text-subtle-foreground print:text-[10px]">
                       <FileText className="size-3" aria-hidden="true" />
                       <span>{paper.venue}</span>
                     </span>
+                    <span className="shrink-0 font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
+                      {formatShortDate(paper.date)}
+                    </span>
                   </div>
 
-                  <span className="shrink-0 font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
-                    {formatShortDate(paper.date)}
-                  </span>
+                  <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:mt-1 print:text-[11px]">
+                    {paper.title}
+                  </h3>
+
+                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground print:mt-0.5 print:line-clamp-none print:text-[10.5px] print:leading-snug print:text-neutral-700">
+                    {paper.abstract}
+                  </p>
                 </a>
               ))}
             </div>
