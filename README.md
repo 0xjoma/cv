@@ -1,6 +1,6 @@
 # 0xjoma CV
 
-This repository holds the CV and curated reading feed for Jomael Ortiz Perez (`@0xjoma`). It uses TanStack Start, React, Tailwind CSS, and shadcn/ui.
+This repository holds the CV and academic papers archive for Jomael Ortiz Perez (`@0xjoma`). It uses TanStack Start, React, Tailwind CSS, and shadcn/ui.
 
 ## Local development
 
@@ -21,13 +21,13 @@ Edit `src/data/resume.ts` to update profile details, work history, education, an
 
 Only explicitly public repositories and merged pull requests from those allowlists appear on `/`.
 
-## Edit the reading and X feed
+## Upload academic papers
 
-Edit `src/data/feed.ts` to add or update entries shown on `/feed`.
+Add PDFs to `public/papers/` and register their metadata in `src/data/papers.ts` so they appear on `/papers` and in the homepage preview on `/`.
 
-- Set `kind` to `"x"` for X posts with a `handle`.
-- Set `kind` to `"article"` for articles or books with a `publication`.
-- Add lowercase strings to `tags` to filter entries on `/feed`.
+- Save each PDF with a lowercase filename under `public/papers/<slug>.pdf`.
+- Add a matching entry to `PAPERS` in `src/data/papers.ts` with `pdfPath: "/papers/<slug>.pdf"`, `venue`, `date` (`YYYY-MM-DD`), `authors`, `abstract`, and lowercase `tags`.
+- Run `bun test` to verify every `pdfPath` resolves to a real PDF file under `public/papers/`.
 
 ## Optional GitHub token
 
@@ -91,6 +91,6 @@ You can also add `CV_GITHUB_PAT` as a secret under **Settings** and **Variables 
 
 1. Remove the two legacy apex Vercel `A` records on `jomaelortizperez.com` in Cloudflare DNS right before your first Worker deploy so Cloudflare can attach the Custom Domain without a DNS record conflict.
 2. Deploy the `0xjoma-cv` Worker from Cloudflare Workers Builds or by running `bun run deploy`.
-3. Verify that `https://jomaelortizperez.com/`, `https://jomaelortizperez.com/feed`, and `https://www.jomaelortizperez.com/` respond with HTTPS and the zone security headers.
+3. Verify that `https://jomaelortizperez.com/`, `https://jomaelortizperez.com/papers`, and `https://www.jomaelortizperez.com/` respond with HTTPS and the zone security headers.
 4. Once the Name.com registrar transfer completes, enable DNSSEC in the Cloudflare dashboard under **DNS** and **Settings**.
 5. Open the old project in Vercel, remove `jomaelortizperez.com`, and disconnect or delete the Vercel project.

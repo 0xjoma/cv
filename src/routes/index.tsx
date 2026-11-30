@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowRight, BookOpen } from "lucide-react"
+import { ArrowRight, FileText } from "lucide-react"
 
 import { ContributionTiles } from "@/components/contribution-tiles"
 import {
@@ -9,10 +9,8 @@ import {
   ProjectsSection,
   SectionHeading,
   WorkSection,
-  XMark,
 } from "@/components/cv-sections"
-import { FEED_ITEMS } from "@/data/feed"
-import type { FeedItem } from "@/data/feed"
+import { PAPERS, sortPapersByDate } from "@/data/papers"
 import { RESUME } from "@/data/resume"
 import { formatShortDate } from "@/lib/date"
 import { getGitHubShowcase } from "@/server/github"
@@ -22,32 +20,7 @@ export const Route = createFileRoute("/")({
   component: CvPage,
 })
 
-function FeedSourceMeta({ item }: { readonly item: FeedItem }) {
-  switch (item.kind) {
-    case "x":
-      return (
-        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-subtle-foreground">
-          <XMark className="size-3" />
-          <span>{item.handle}</span>
-        </span>
-      )
-    case "article":
-      return (
-        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-subtle-foreground">
-          <BookOpen className="size-3" aria-hidden="true" />
-          <span>{item.publication}</span>
-        </span>
-      )
-    default: {
-      const _exhaustive: never = item
-      return _exhaustive
-    }
-  }
-}
-
-const RECENT_FEED_ITEMS: readonly FeedItem[] = [...FEED_ITEMS]
-  .sort((left, right) => right.date.localeCompare(left.date))
-  .slice(0, 2)
+const RECENT_PAPERS = sortPapersByDate(PAPERS).slice(0, 2)
 
 function CvPage() {
   const showcase = Route.useLoaderData()
@@ -73,52 +46,54 @@ function CvPage() {
 
         <EducationSection entries={RESUME.education} />
 
-        <section
-          aria-label="Recent reading and X notes"
-          data-print-hidden="true"
-          className="print:hidden"
-        >
-          <SectionHeading
-            trailing={
-              <Link
-                to="/feed"
-                search={{ kind: "all" }}
-                className="group inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
-              >
-                <span>View all</span>
-                <ArrowRight
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            }
-          >
-            Reading &amp; X Feed
-          </SectionHeading>
+        {RECENT_PAPERS.length > 0 ? (
+          <section aria-label="Academic papers">
+            <SectionHeading
+              trailing={
+                <Link
+                  to="/papers"
+                  search={{}}
+                  data-print-hidden="true"
+                  className="group inline-flex items-center gap-1 text-sm font-medium text-link hover:underline print:hidden"
+                >
+                  <span>View all</span>
+                  <ArrowRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              }
+            >
+              Papers
+            </SectionHeading>
 
-          <div>
-            {RECENT_FEED_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-4 border-b border-border py-3.5 first:pt-0 last:border-b-0 last:pb-0"
-              >
-                <div className="min-w-0 space-y-1">
-                  <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline">
-                    {item.title}
-                  </h3>
-                  <FeedSourceMeta item={item} />
-                </div>
+            <div>
+              {RECENT_PAPERS.map((paper) => (
+                <a
+                  key={paper.id}
+                  href={paper.pdfPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-4 border-b border-border py-3.5 first:pt-0 last:border-b-0 last:pb-0 print:border-neutral-200 print:py-2"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:text-[11px]">
+                      {paper.title}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-subtle-foreground print:text-[10px]">
+                      <FileText className="size-3" aria-hidden="true" />
+                      <span>{paper.venue}</span>
+                    </span>
+                  </div>
 
-                <span className="shrink-0 font-mono text-xs text-subtle-foreground tabular-nums">
-                  {formatShortDate(item.date)}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
+                  <span className="shrink-0 font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
+                    {formatShortDate(paper.date)}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <footer
           data-print-hidden="true"

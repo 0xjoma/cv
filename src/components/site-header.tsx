@@ -44,8 +44,8 @@ export function SiteHeader() {
           </Link>
 
           <Link
-            to="/feed"
-            search={{ kind: "all" }}
+            to="/papers"
+            search={{}}
             className="text-sm transition-colors"
             activeProps={{
               className: "font-medium text-foreground",
@@ -56,7 +56,7 @@ export function SiteHeader() {
                 "font-normal text-subtle-foreground hover:text-foreground",
             }}
           >
-            Feed
+            Papers
           </Link>
 
           <Button
