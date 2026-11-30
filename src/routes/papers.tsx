@@ -63,13 +63,13 @@ function PapersPage() {
   const hasActiveFilter = tag !== undefined
 
   return (
-    <main className="mx-auto max-w-[720px] px-5 pt-8 pb-12 sm:px-0 sm:pt-14 sm:pb-18">
-      <div className="space-y-8">
-        <header className="space-y-2">
-          <h1 className="text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
+    <main className="mx-auto max-w-[720px] px-5 pt-8 pb-12 sm:px-0 sm:pt-14 sm:pb-18 print:max-w-none print:px-0 print:py-0">
+      <div className="space-y-8 print:space-y-4">
+        <header className="space-y-2 print:space-y-1">
+          <h1 className="text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px] print:text-xl">
             Papers
           </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base print:text-[11px] print:leading-snug print:text-neutral-700">
             Academic papers and technical writeups on security architecture and
             systems.
           </p>
@@ -78,7 +78,8 @@ function PapersPage() {
         {ALL_TAGS.length > 0 ? (
           <section
             aria-label="Paper topic filters"
-            className="space-y-3 border-b border-border pb-5"
+            data-print-hidden="true"
+            className="space-y-3 border-b border-border pb-5 print:hidden"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -162,17 +163,17 @@ function PapersPage() {
             {filteredPapers.map((paper) => (
               <article
                 key={paper.id}
-                className="border-b border-border py-5 first:pt-0 last:border-b-0"
+                className="border-b border-border py-5 first:pt-0 last:border-b-0 print:border-neutral-200 print:py-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-subtle-foreground">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-subtle-foreground print:text-[10px]">
                     <FileText
-                      className="size-3.5 text-subtle-foreground"
+                      className="size-3.5 text-subtle-foreground print:size-3"
                       aria-hidden="true"
                     />
                     <span>{paper.venue}</span>
                   </span>
-                  <span className="font-mono text-xs text-subtle-foreground tabular-nums">
+                  <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">
                     {formatShortDate(paper.date)}
                   </span>
                 </div>
@@ -181,30 +182,31 @@ function PapersPage() {
                   href={paper.pdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-2 flex items-start justify-between gap-3"
+                  className="group mt-2 flex items-start justify-between gap-3 print:mt-1"
                 >
-                  <h2 className="text-base font-semibold tracking-[-0.015em] text-foreground group-hover:underline">
+                  <h2 className="text-base font-semibold tracking-[-0.015em] text-foreground group-hover:underline print:text-[11.5px]">
                     {paper.title}
                   </h2>
                   <ArrowUpRight
-                    className="mt-1 size-4 shrink-0 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="mt-1 size-4 shrink-0 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 print:hidden"
                     aria-hidden="true"
                   />
                 </a>
 
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground print:mt-1 print:text-[10.5px] print:leading-snug print:text-neutral-700">
                   {paper.abstract}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 print:mt-1.5">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs text-subtle-foreground">
+                    <span className="text-xs text-subtle-foreground print:text-[10px] print:text-neutral-600">
                       {paper.authors.join(", ")}
                     </span>
                     <a
                       href={paper.pdfPath}
                       download
-                      className="inline-flex items-center gap-1 font-mono text-xs font-medium text-link hover:underline"
+                      data-print-hidden="true"
+                      className="inline-flex items-center gap-1 font-mono text-xs font-medium text-link hover:underline print:hidden"
                     >
                       <Download className="size-3" aria-hidden="true" />
                       <span>PDF</span>
@@ -220,7 +222,7 @@ function PapersPage() {
                           key={itemTag}
                           to="/papers"
                           search={{ tag: active ? undefined : normalized }}
-                          className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium transition-colors ${
+                          className={`inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium transition-colors print:border print:border-neutral-300 print:bg-transparent print:px-1.5 print:text-[9px] print:text-neutral-700 ${
                             active
                               ? "bg-foreground text-background"
                               : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -237,7 +239,7 @@ function PapersPage() {
           </section>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 font-mono text-xs text-subtle-foreground">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 font-mono text-xs text-subtle-foreground print:border-neutral-200 print:pt-2.5 print:text-[10px] print:text-neutral-600">
           <span>@{RESUME.handle}</span>
           <span>jomaelortizperez.com/papers</span>
         </footer>

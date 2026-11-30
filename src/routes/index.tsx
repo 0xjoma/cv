@@ -47,7 +47,10 @@ function CvPage() {
         <EducationSection entries={RESUME.education} />
 
         {RECENT_PAPERS.length > 0 ? (
-          <section aria-label="Academic papers">
+          <section
+            aria-label="Academic papers"
+            className="print:break-inside-avoid"
+          >
             <SectionHeading
               trailing={
                 <Link

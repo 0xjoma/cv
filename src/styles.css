@@ -195,9 +195,11 @@ a.landify-card:hover {
     --tile-border: rgba(25, 26, 29, 0.08);
   }
 
+  :root,
   html,
   body,
   .dark {
+    color-scheme: light !important;
     min-height: 0 !important;
     background: #ffffff !important;
     color: #111111 !important;
@@ -219,8 +221,9 @@ a.landify-card:hover {
     page-break-inside: avoid;
   }
 
-  section {
+  article {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   [data-print-hidden],

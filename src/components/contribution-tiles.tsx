@@ -49,7 +49,7 @@ export function ContributionTiles({
   const profileUrl = `https://github.com/${encodeURIComponent(username)}`
 
   return (
-    <section aria-label="Coding activity">
+    <section aria-label="Coding activity" className="print:break-inside-avoid">
       <SectionHeading
         trailing={
           <span className="font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px] print:text-neutral-600">

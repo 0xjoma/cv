@@ -105,7 +105,7 @@ function RootDocument({ children }: { readonly children: React.ReactNode }) {
         <ScriptOnce>{THEME_BOOTSTRAP_SCRIPT}</ScriptOnce>
       </head>
       <body>
-        <div className="min-h-svh bg-background text-foreground">
+        <div className="min-h-svh bg-background text-foreground print:min-h-0">
           <SiteHeader />
           {children}
         </div>

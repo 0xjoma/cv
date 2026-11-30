@@ -191,7 +191,7 @@ export function WorkSection({
   readonly entries: readonly WorkEntry[]
 }) {
   return (
-    <section aria-label="Work experience">
+    <section aria-label="Work experience" className="print:break-inside-avoid">
       <SectionHeading>Work Experience</SectionHeading>
       <div className="space-y-5 print:space-y-2.5">
         {entries.map((entry) => (
@@ -249,7 +249,10 @@ export function OpenSourceSection({
   }
 
   return (
-    <section aria-label="Open source contributions">
+    <section
+      aria-label="Open source contributions"
+      className="print:break-inside-avoid"
+    >
       <SectionHeading
         trailing={
           <a
@@ -320,7 +323,10 @@ export function ProjectsSection({
   }
 
   return (
-    <section aria-label="Selected projects">
+    <section
+      aria-label="Selected projects"
+      className="print:break-inside-avoid"
+    >
       <SectionHeading>Projects</SectionHeading>
       <div
         className={
@@ -401,7 +407,7 @@ export function EducationSection({
   readonly entries: readonly EducationEntry[]
 }) {
   return (
-    <section aria-label="Education">
+    <section aria-label="Education" className="print:break-inside-avoid">
       <SectionHeading>Education</SectionHeading>
       <div className="space-y-3.5 print:space-y-1.5">
         {entries.map((entry) => (
