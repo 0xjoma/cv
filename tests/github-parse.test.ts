@@ -480,13 +480,25 @@ describe("mergeWithFallback", () => {
     assert.equal(result.repos[1]?.slug, "0xjoma/cv")
     assert.equal(result.repos[1]?.stars, 7)
 
-    assert.equal(result.contributions.length, 2)
-    assert.equal(result.contributions[0]?.title, "Live PR title")
     assert.equal(
-      result.contributions[0]?.summary,
+      result.contributions.length,
+      RESUME.fallbackContributions.length
+    )
+    const liveOmarchy = result.contributions.find(
+      (item) => item.id === "omacom/try-omarchy#456"
+    )
+    assert.ok(liveOmarchy)
+    assert.equal(liveOmarchy.title, "Live PR title")
+    assert.equal(
+      liveOmarchy.summary,
       "Moved slow TCP socket closes off QEMU's main loop to keep the Linux guest responsive."
     )
-    assert.equal(result.contributions[1]?.id, "crytic/medusa#831")
+    assert.ok(
+      result.contributions.some((item) => item.id === "Valen-Team/Roller#200")
+    )
+    assert.ok(
+      result.contributions.some((item) => item.id === "crytic/medusa#831")
+    )
   })
 
   it("returns fallback result when no live data is available", () => {
@@ -504,8 +516,11 @@ describe("mergeWithFallback", () => {
     assert.equal(result.kind, "fallback")
     assert.equal(result.reason, "rate_limited")
     assert.equal(result.calendar, null)
-    assert.equal(result.repos.length, 2)
-    assert.equal(result.contributions.length, 2)
+    assert.equal(result.repos.length, RESUME.fallbackRepos.length)
+    assert.equal(
+      result.contributions.length,
+      RESUME.fallbackContributions.length
+    )
   })
 })
 
@@ -568,7 +583,10 @@ describe("createGitHubShowcaseClient", () => {
     assert.equal(first.calendar, null)
     assert.deepEqual(first, second)
     const callsAfterFirstWave = fetchCalls
-    assert.equal(callsAfterFirstWave, 4)
+    assert.equal(
+      callsAfterFirstWave,
+      RESUME.featuredRepos.length + RESUME.contributedRepos.length
+    )
 
     currentTime += 5 * 60 * 1000
     await client.getShowcase()
@@ -652,7 +670,7 @@ describe("createGitHubShowcaseClient", () => {
     assert.ok(live.calendar)
     assert.equal(live.calendar.totalContributions, 12)
     assert.equal(live.calendar.longestStreak, 1)
-    assert.equal(live.contributions.length, 2)
+    assert.equal(live.contributions.length, RESUME.fallbackContributions.length)
   })
 
   it("never throws when fetch rejects and returns network fallback", async () => {

@@ -152,6 +152,12 @@ export const RESUME = {
   ],
   contributedRepos: [
     {
+      slug: "Valen-Team/Roller",
+      summaries: {
+        200: "Added a synthetic OpenCode SQLite session generator and local import cookbook walkthrough.",
+      },
+    },
+    {
       slug: "omacom/try-omarchy",
       summaries: {
         456: "Moved slow TCP socket closes off QEMU's main loop to keep the Linux guest responsive.",
@@ -195,6 +201,16 @@ export const RESUME = {
     },
   ],
   fallbackContributions: [
+    {
+      id: "Valen-Team/Roller#200",
+      repo: "Valen-Team/Roller",
+      number: 200,
+      title: "docs(examples): add an OpenCode local import walkthrough",
+      url: "https://github.com/Valen-Team/Roller/pull/200",
+      mergedAt: "2026-11-29T23:09:32Z",
+      summary:
+        "Added a synthetic OpenCode SQLite session generator and local import cookbook walkthrough.",
+    },
     {
       id: "omacom/try-omarchy#456",
       repo: "omacom/try-omarchy",
