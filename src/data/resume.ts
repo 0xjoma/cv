@@ -126,6 +126,12 @@ export const RESUME = {
   ],
   contributedRepos: [
     {
+      slug: "dannyvfilms/Floppy",
+      summaries: {
+        2220: "Added UUID media links, verified TV provider switches, per-field catalog rankings, and Jellyfin, Emby, and Plex playback mappings.",
+      },
+    },
+    {
       slug: "Valen-Team/Roller",
       summaries: {
         200: "Added a synthetic OpenCode SQLite session generator and local import cookbook walkthrough.",
@@ -161,6 +167,17 @@ export const RESUME = {
     },
   ],
   fallbackContributions: [
+    {
+      id: "dannyvfilms/Floppy#2220",
+      repo: "dannyvfilms/Floppy",
+      number: 2220,
+      title:
+        "Add provider-independent media identities and metadata priorities",
+      url: "https://github.com/dannyvfilms/Floppy/pull/2220",
+      mergedAt: "2026-12-06T14:19:13Z",
+      summary:
+        "Added UUID media links, verified TV provider switches, per-field catalog rankings, and Jellyfin, Emby, and Plex playback mappings.",
+    },
     {
       id: "Valen-Team/Roller#200",
       repo: "Valen-Team/Roller",
