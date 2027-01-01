@@ -11,8 +11,10 @@ import {
   sortPapersByDate,
 } from "../src/data/papers.ts"
 import type { Paper } from "../src/data/papers.ts"
-import { RESUME } from "../src/data/resume.ts"
+import { RESUME, partitionShowcaseRepos } from "../src/data/resume.ts"
+import type { WorkEntry } from "../src/data/resume.ts"
 import { parseRepoSlug } from "../src/lib/github/parse.ts"
+import type { PublicRepo, RepoSlug } from "../src/lib/github/types.ts"
 
 const SAMPLE_PAPERS: readonly Paper[] = [
   {
@@ -145,10 +147,39 @@ describe("resume and uploaded papers integrity", () => {
       RESUME.fallbackContributions.length,
       RESUME.contributedRepos.length
     )
-    assert.equal(
-      RESUME.featuredRepos[0].slug,
-      "SaabFi/saabfi-btc4stable-small-v2"
+    assert.deepEqual(
+      RESUME.featuredRepos.map((repo) => repo.slug),
+      ["SaabFi/small-loans-v2", "SaabFi/token"]
     )
+
+    for (const [index, repo] of RESUME.featuredRepos.entries()) {
+      const fallback = RESUME.fallbackRepos[index]
+      assert.ok(fallback)
+      assert.equal(fallback.slug, repo.slug)
+      assert.equal(fallback.note, repo.note)
+    }
+
+    const featuredSlugs = new Set<string>(
+      RESUME.featuredRepos.map((repo) => repo.slug)
+    )
+    const claimedWorkSlugs = new Set<string>()
+    const workEntries: readonly WorkEntry[] = RESUME.work
+    for (const entry of workEntries) {
+      for (const slug of entry.repoSlugs ?? []) {
+        assert.equal(
+          featuredSlugs.has(slug),
+          true,
+          `Work entry "${entry.company}" references unknown repoSlug "${slug}"`
+        )
+        assert.equal(
+          claimedWorkSlugs.has(slug),
+          false,
+          `Duplicate work repoSlug "${slug}"`
+        )
+        claimedWorkSlugs.add(slug)
+      }
+    }
+
     for (const social of RESUME.socials) {
       const parsedUrl = new URL(social.url)
       assert.equal(parsedUrl.protocol, "https:")
@@ -162,5 +193,81 @@ describe("resume and uploaded papers integrity", () => {
       assert.equal(parsedUrl.protocol, "https:")
       assert.ok(repo.description.length > 0)
     }
+  })
+})
+
+describe("partitionShowcaseRepos", () => {
+  const sampleWork: readonly WorkEntry[] = [
+    {
+      company: "SaabFi LLC",
+      url: "https://saabfi.com/",
+      title: "Founder",
+      start: "2026",
+      end: "Present",
+      badges: ["Onchain"],
+      description: "Onchain lending software.",
+      repoSlugs: ["saabfi/token", "SaabFi/small-loans-v2", "SaabFi/missing"],
+    },
+    {
+      company: "Other Org",
+      url: "https://example.com/",
+      title: "Engineer",
+      start: "2024",
+      end: "2026",
+      badges: [],
+      description: "Systems work.",
+      repoSlugs: ["SaabFi/token"],
+    },
+  ]
+
+  const makeRepo = (slug: RepoSlug): PublicRepo => {
+    const [owner, name] = slug.split("/")
+    return {
+      slug,
+      name,
+      owner,
+      description: `${slug} description`,
+      url: `https://github.com/${slug}`,
+      homepageUrl: null,
+      language: "Solidity",
+      stars: 0,
+      pushedAt: null,
+      topics: [],
+    }
+  }
+
+  it("attaches matched repos in declared order case-insensitively and leaves unclaimed repos standalone", () => {
+    const smallLoans = makeRepo("SaabFi/small-loans-v2")
+    const token = makeRepo("SaabFi/token")
+    const cv = makeRepo("0xjoma/cv")
+    const omarchy = makeRepo("0xjoma/omarchy-mark-that")
+
+    const result = partitionShowcaseRepos(sampleWork, [
+      smallLoans,
+      cv,
+      token,
+      omarchy,
+    ])
+
+    assert.deepEqual(
+      result.workEntries[0]?.repos.map((repo) => repo.slug),
+      ["SaabFi/token", "SaabFi/small-loans-v2"]
+    )
+    assert.deepEqual(result.workEntries[1]?.repos, [])
+    assert.deepEqual(
+      result.standaloneRepos.map((repo) => repo.slug),
+      ["0xjoma/cv", "0xjoma/omarchy-mark-that"]
+    )
+  })
+
+  it("claims all current RESUME fallbackRepos under RESUME.work so standaloneRepos is empty", () => {
+    const result = partitionShowcaseRepos(RESUME.work, RESUME.fallbackRepos)
+
+    assert.deepEqual(
+      result.workEntries[0]?.repos.map((repo) => repo.slug),
+      ["SaabFi/small-loans-v2", "SaabFi/token"]
+    )
+    assert.deepEqual(result.workEntries[1]?.repos, [])
+    assert.deepEqual(result.standaloneRepos, [])
   })
 })
