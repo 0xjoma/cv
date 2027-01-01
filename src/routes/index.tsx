@@ -11,7 +11,7 @@ import {
   WorkSection,
 } from "@/components/cv-sections"
 import { PAPERS, sortPapersByDate } from "@/data/papers"
-import { RESUME } from "@/data/resume"
+import { RESUME, partitionShowcaseRepos } from "@/data/resume"
 import { formatShortDate } from "@/lib/date"
 import { getGitHubShowcase } from "@/server/github"
 
@@ -24,20 +24,24 @@ const RECENT_PAPERS = sortPapersByDate(PAPERS).slice(0, 2)
 
 function CvPage() {
   const showcase = Route.useLoaderData()
+  const { workEntries, standaloneRepos } = partitionShowcaseRepos(
+    RESUME.work,
+    showcase.repos
+  )
 
   return (
     <main className="mx-auto max-w-[720px] px-5 pt-8 pb-12 sm:px-0 sm:pt-14 sm:pb-18 print:max-w-none print:px-0 print:py-0">
       <div className="space-y-10 print:space-y-4">
         <CvHeader resume={RESUME} />
 
-        <WorkSection entries={RESUME.work} />
+        <WorkSection entries={workEntries} />
 
         <OpenSourceSection
           contributions={showcase.contributions}
           githubUrl="https://github.com/0xjoma"
         />
 
-        <ProjectsSection repos={showcase.repos} />
+        <ProjectsSection repos={standaloneRepos} />
 
         <ContributionTiles
           calendar={showcase.calendar}

@@ -455,15 +455,15 @@ describe("mergeWithFallback", () => {
     }
 
     const liveRepo: PublicRepo = {
-      slug: "SaabFi/saabfi-btc4stable-small-v2",
-      name: "saabfi-btc4stable-small-v2",
+      slug: "SaabFi/small-loans-v2",
+      name: "small-loans-v2",
       owner: "SaabFi",
       description: "Live description from GitHub",
-      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
-      homepageUrl: null,
+      url: "https://github.com/SaabFi/small-loans-v2",
+      homepageUrl: "https://docs.saabfi.com/smart-contracts",
       language: "Solidity",
       stars: 7,
-      pushedAt: "2026-11-29T07:47:13Z",
+      pushedAt: "2026-12-19T19:10:33Z",
       topics: ["solidity"],
       note: RESUME.featuredRepos[0].note,
     }
@@ -492,10 +492,11 @@ describe("mergeWithFallback", () => {
     })
 
     assert.equal(result.kind, "live")
-    assert.equal(result.repos.length, 2)
-    assert.equal(result.repos[0]?.slug, "SaabFi/saabfi-btc4stable-small-v2")
+    assert.equal(result.repos.length, 3)
+    assert.equal(result.repos[0]?.slug, "SaabFi/small-loans-v2")
     assert.equal(result.repos[0]?.stars, 7)
-    assert.equal(result.repos[1]?.slug, "0xjoma/cv")
+    assert.equal(result.repos[1]?.slug, "SaabFi/token")
+    assert.equal(result.repos[2]?.slug, "0xjoma/cv")
 
     assert.equal(
       result.contributions.length,
@@ -550,16 +551,35 @@ describe("createGitHubShowcaseClient", () => {
       fetchCalls += 1
       const url = typeof input === "string" ? input : input.toString()
 
-      if (url.includes("/repos/SaabFi/saabfi-btc4stable-small-v2")) {
+      if (url.includes("/repos/SaabFi/small-loans-v2")) {
         return new Response(
           JSON.stringify({
-            full_name: "SaabFi/saabfi-btc4stable-small-v2",
-            name: "saabfi-btc4stable-small-v2",
+            full_name: "SaabFi/small-loans-v2",
+            name: "small-loans-v2",
             owner: { login: "SaabFi" },
             private: false,
-            description: "BTC4Stable V2",
-            html_url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
+            description: "Solidity smart contracts for SaabFi Small Loans V2",
+            html_url: "https://github.com/SaabFi/small-loans-v2",
+            homepage: "https://docs.saabfi.com/smart-contracts",
             stargazers_count: 5,
+            language: "Solidity",
+          }),
+          { status: 200 }
+        )
+      }
+
+      if (url.includes("/repos/SaabFi/token")) {
+        return new Response(
+          JSON.stringify({
+            full_name: "SaabFi/token",
+            name: "token",
+            owner: { login: "SaabFi" },
+            private: false,
+            description:
+              "Official SAABFI ERC-20 token on Base. Fixed supply, non-upgradeable.",
+            html_url: "https://github.com/SaabFi/token",
+            homepage: "https://saabfi.com/",
+            stargazers_count: 2,
             language: "Solidity",
           }),
           { status: 200 }
@@ -582,6 +602,13 @@ describe("createGitHubShowcaseClient", () => {
     ])
     assert.equal(first.kind, "live")
     assert.equal(first.calendar, null)
+    assert.deepEqual(
+      first.repos.map((repo) => ({ slug: repo.slug, stars: repo.stars })),
+      [
+        { slug: "SaabFi/small-loans-v2", stars: 5 },
+        { slug: "SaabFi/token", stars: 2 },
+      ]
+    )
     assert.deepEqual(first, second)
     const callsAfterFirstWave = fetchCalls
     assert.equal(

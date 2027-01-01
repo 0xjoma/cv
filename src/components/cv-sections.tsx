@@ -14,7 +14,7 @@ import type {
   EducationEntry,
   ResumeConfig,
   SocialPlatform,
-  WorkEntry,
+  WorkEntryWithRepos,
 } from "@/data/resume"
 import { formatMonthYear } from "@/lib/date"
 import type { OpenSourceContribution, PublicRepo } from "@/lib/github/types"
@@ -185,16 +185,109 @@ export function CvHeader({ resume }: { readonly resume: ResumeConfig }) {
   )
 }
 
+function RepoCard({ repo }: { readonly repo: PublicRepo }) {
+  const summary = repo.note ?? repo.description
+
+  return (
+    <a
+      href={repo.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="landify-card group flex flex-col justify-between gap-3 rounded-xl p-4 print:gap-1.5 print:rounded-lg print:p-2.5"
+    >
+      <div className="space-y-1.5 print:space-y-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:text-[11px]">
+              {repo.name}
+            </h3>
+            <p className="mt-0.5 truncate font-mono text-[11px] text-subtle-foreground print:text-[9.5px]">
+              {repo.slug}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {repo.stars > 0 ? (
+              <span className="inline-flex items-center gap-1 font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px]">
+                <Star className="size-3" aria-hidden="true" />
+                {repo.stars}
+              </span>
+            ) : null}
+            <ArrowUpRight
+              className="size-3.5 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 print:hidden"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {summary.length > 0 ? (
+          <p className="text-sm leading-relaxed text-muted-foreground print:text-[10px] print:leading-snug print:text-neutral-700">
+            {summary}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {repo.language !== null ? (
+          <span className="pr-1 font-mono text-[11px] font-medium text-foreground print:text-[9.5px]">
+            {repo.language}
+          </span>
+        ) : null}
+
+        {repo.topics.slice(0, 3).map((topic) => (
+          <Badge
+            key={topic}
+            variant="secondary"
+            className="rounded-lg bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground print:border print:border-neutral-300 print:bg-transparent print:px-1.5 print:text-[9px]"
+          >
+            {topic}
+          </Badge>
+        ))}
+      </div>
+    </a>
+  )
+}
+
+function RepoCardGrid({
+  repos,
+  variant = "standalone",
+  ariaLabel,
+}: {
+  readonly repos: readonly PublicRepo[]
+  readonly variant?: "nested" | "standalone"
+  readonly ariaLabel?: string
+}) {
+  const columnsClass =
+    repos.length === 1
+      ? "grid grid-cols-1"
+      : "grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2"
+  const spacingClass =
+    variant === "nested"
+      ? "mt-3.5 gap-3 print:mt-2 print:gap-2"
+      : "gap-4 print:gap-2"
+
+  return (
+    <div
+      role={ariaLabel !== undefined ? "group" : undefined}
+      aria-label={ariaLabel}
+      className={`${columnsClass} ${spacingClass}`}
+    >
+      {repos.map((repo) => (
+        <RepoCard key={repo.slug} repo={repo} />
+      ))}
+    </div>
+  )
+}
+
 export function WorkSection({
   entries,
 }: {
-  readonly entries: readonly WorkEntry[]
+  readonly entries: readonly WorkEntryWithRepos[]
 }) {
   return (
     <section aria-label="Work experience" className="print:break-inside-avoid">
       <SectionHeading>Work Experience</SectionHeading>
       <div className="space-y-5 print:space-y-2.5">
-        {entries.map((entry) => (
+        {entries.map(({ entry, repos }) => (
           <article
             key={`${entry.company}-${entry.title}`}
             className="border-b border-border pb-5 last:border-b-0 last:pb-0 print:border-neutral-200 print:pb-2.5"
@@ -230,6 +323,14 @@ export function WorkSection({
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground print:mt-1 print:text-[10.5px] print:leading-snug print:text-neutral-700">
               {entry.description}
             </p>
+
+            {repos.length > 0 ? (
+              <RepoCardGrid
+                repos={repos}
+                variant="nested"
+                ariaLabel={`${entry.company} repositories`}
+              />
+            ) : null}
           </article>
         ))}
       </div>
@@ -328,75 +429,7 @@ export function ProjectsSection({
       className="print:break-inside-avoid"
     >
       <SectionHeading>Projects</SectionHeading>
-      <div
-        className={
-          repos.length === 1
-            ? "grid grid-cols-1 gap-4 print:gap-2"
-            : "grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-2"
-        }
-      >
-        {repos.map((repo) => {
-          const summary = repo.note ?? repo.description
-          return (
-            <a
-              key={repo.slug}
-              href={repo.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="landify-card group flex flex-col justify-between gap-3 rounded-xl p-4 print:gap-1.5 print:rounded-lg print:p-2.5"
-            >
-              <div className="space-y-1.5 print:space-y-1">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground group-hover:underline print:text-[11px]">
-                      {repo.name}
-                    </h3>
-                    <p className="mt-0.5 truncate font-mono text-[11px] text-subtle-foreground print:text-[9.5px]">
-                      {repo.slug}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {repo.stars > 0 ? (
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-subtle-foreground tabular-nums print:text-[10px]">
-                        <Star className="size-3" aria-hidden="true" />
-                        {repo.stars}
-                      </span>
-                    ) : null}
-                    <ArrowUpRight
-                      className="size-3.5 text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 print:hidden"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-
-                {summary.length > 0 ? (
-                  <p className="text-sm leading-relaxed text-muted-foreground print:text-[10px] print:leading-snug print:text-neutral-700">
-                    {summary}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {repo.language !== null ? (
-                  <span className="pr-1 font-mono text-[11px] font-medium text-foreground print:text-[9.5px]">
-                    {repo.language}
-                  </span>
-                ) : null}
-
-                {repo.topics.slice(0, 3).map((topic) => (
-                  <Badge
-                    key={topic}
-                    variant="secondary"
-                    className="rounded-lg bg-secondary px-2 py-0.5 text-xs font-medium text-muted-foreground print:border print:border-neutral-300 print:bg-transparent print:px-1.5 print:text-[9px]"
-                  >
-                    {topic}
-                  </Badge>
-                ))}
-              </div>
-            </a>
-          )
-        })}
-      </div>
+      <RepoCardGrid repos={repos} variant="standalone" />
     </section>
   )
 }

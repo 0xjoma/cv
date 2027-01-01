@@ -3,6 +3,7 @@ import type {
   FeaturedRepoConfig,
   OpenSourceContribution,
   PublicRepo,
+  RepoSlug,
 } from "../lib/github/types.ts"
 
 export type SocialPlatform = "github" | "x" | "website"
@@ -22,6 +23,52 @@ export type WorkEntry = {
   readonly end: string
   readonly badges: readonly string[]
   readonly description: string
+  readonly repoSlugs?: readonly RepoSlug[]
+}
+
+export type WorkEntryWithRepos = {
+  readonly entry: WorkEntry
+  readonly repos: readonly PublicRepo[]
+}
+
+export function partitionShowcaseRepos(
+  work: readonly WorkEntry[],
+  repos: readonly PublicRepo[]
+): {
+  readonly workEntries: readonly WorkEntryWithRepos[]
+  readonly standaloneRepos: readonly PublicRepo[]
+} {
+  const reposBySlug = new Map<string, PublicRepo>()
+  for (const repo of repos) {
+    const key = repo.slug.toLowerCase()
+    if (!reposBySlug.has(key)) {
+      reposBySlug.set(key, repo)
+    }
+  }
+
+  const claimedSlugs = new Set<string>()
+  const workEntries: WorkEntryWithRepos[] = work.map((entry) => {
+    const matchedRepos: PublicRepo[] = []
+    for (const slug of entry.repoSlugs ?? []) {
+      const key = slug.toLowerCase()
+      if (claimedSlugs.has(key)) {
+        continue
+      }
+      const repo = reposBySlug.get(key)
+      if (repo === undefined) {
+        continue
+      }
+      claimedSlugs.add(key)
+      matchedRepos.push(repo)
+    }
+    return { entry, repos: matchedRepos }
+  })
+
+  const standaloneRepos = repos.filter(
+    (repo) => !claimedSlugs.has(repo.slug.toLowerCase())
+  )
+
+  return { workEntries, standaloneRepos }
 }
 
 export type EducationEntry = {
@@ -91,6 +138,7 @@ export const RESUME = {
       badges: ["Onchain"],
       description:
         "Building simple, predictable onchain lending software on Base.",
+      repoSlugs: ["SaabFi/small-loans-v2", "SaabFi/token"],
     },
     {
       company: "U.S. Army",
@@ -120,8 +168,12 @@ export const RESUME = {
   githubUsername: "0xjoma",
   featuredRepos: [
     {
-      slug: "SaabFi/saabfi-btc4stable-small-v2",
-      note: "Solidity lending protocol on Base for fixed-term 60-day USDC loans backed by cbBTC, with no price-based liquidation, Permit2 custody, and role-separated timelocked governance.",
+      slug: "SaabFi/small-loans-v2",
+      note: "Fixed-term 60-day USDC loans backed by cbBTC on Base, with no price-based liquidation, Permit2 custody, and timelocked role-separated governance.",
+    },
+    {
+      slug: "SaabFi/token",
+      note: "Fixed-supply 1B SAABFI ERC-20 token on Base with burn support and ERC-2612 permit. Non-upgradeable with no owner or mint function.",
     },
   ],
   contributedRepos: [
@@ -152,18 +204,38 @@ export const RESUME = {
   ],
   fallbackRepos: [
     {
-      slug: "SaabFi/saabfi-btc4stable-small-v2",
-      name: "saabfi-btc4stable-small-v2",
+      slug: "SaabFi/small-loans-v2",
+      name: "small-loans-v2",
       owner: "SaabFi",
-      description:
-        "Solidity contracts for BTC4Stable V2, a protocol for 60-day USDC loans backed by cbBTC on Base.",
-      url: "https://github.com/SaabFi/saabfi-btc4stable-small-v2",
-      homepageUrl: null,
+      description: "Solidity smart contracts for SaabFi Small Loans V2",
+      url: "https://github.com/SaabFi/small-loans-v2",
+      homepageUrl: "https://docs.saabfi.com/smart-contracts",
       language: "Solidity",
       stars: 0,
-      pushedAt: "2026-11-29T07:47:13Z",
-      topics: ["solidity", "base", "foundry"],
-      note: "Solidity lending protocol on Base for fixed-term 60-day USDC loans backed by cbBTC, with no price-based liquidation, Permit2 custody, and role-separated timelocked governance.",
+      pushedAt: "2026-12-19T19:10:33Z",
+      topics: [
+        "base",
+        "defi",
+        "foundry",
+        "lending",
+        "smart-contracts",
+        "solidity",
+      ],
+      note: "Fixed-term 60-day USDC loans backed by cbBTC on Base, with no price-based liquidation, Permit2 custody, and timelocked role-separated governance.",
+    },
+    {
+      slug: "SaabFi/token",
+      name: "token",
+      owner: "SaabFi",
+      description:
+        "Official SAABFI ERC-20 token on Base. Fixed supply, non-upgradeable.",
+      url: "https://github.com/SaabFi/token",
+      homepageUrl: "https://saabfi.com/",
+      language: "Solidity",
+      stars: 0,
+      pushedAt: "2026-12-30T23:16:07Z",
+      topics: [],
+      note: "Fixed-supply 1B SAABFI ERC-20 token on Base with burn support and ERC-2612 permit. Non-upgradeable with no owner or mint function.",
     },
   ],
   fallbackContributions: [
