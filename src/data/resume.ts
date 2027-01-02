@@ -136,8 +136,7 @@ export const RESUME = {
       start: "2026",
       end: "Present",
       badges: ["Onchain"],
-      description:
-        "Building simple, predictable onchain lending software on Base.",
+      description: "Building simple, predictable onchain finance on Base.",
       repoSlugs: ["SaabFi/small-loans-v2", "SaabFi/token"],
     },
     {
